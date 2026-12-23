@@ -1,0 +1,567 @@
+﻿<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Estudi MEI</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Estudi MEI">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:light dark;--acc:#e8590c;--bg:#f2f2f7;--panel:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--sel:#fdeee4;--hl:#ffe066}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--panel:#1c1c1e;--ink:#f5f5f7;--mute:#98989d;--line:#38383a;--sel:#3a2617}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#app{display:grid;grid-template-columns:var(--sw,340px) minmax(0,1fr);height:100vh;height:100dvh;transition:grid-template-columns .25s ease}
+#app.collapsed{--sw:0px}
+#app.collapsed aside{visibility:hidden}
+aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left)}
+.brand{display:flex;align-items:center;gap:12px;padding:14px 18px 8px}
+.logo{width:40px;height:40px;border-radius:10px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;letter-spacing:.02em;flex:none}
+.brand b{display:block;font-size:20px;line-height:1.1}
+.brand small{color:var(--mute);font-size:13px}
+.search{margin:8px 14px 6px;display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:0 12px;min-height:44px}
+.search svg{flex:none;opacity:.55}
+.search input{flex:1;border:0;background:transparent;font:inherit;color:inherit;min-height:44px;outline:none;-webkit-appearance:none;appearance:none}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none}
+#clearQ{border:0;background:var(--mute);color:var(--panel);width:22px;height:22px;border-radius:50%;font-size:13px;line-height:22px;padding:0;flex:none}
+.scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:4px 10px calc(16px + env(safe-area-inset-bottom))}
+.label{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:16px 10px 6px}
+.subj{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 10px;border:0;border-radius:12px;background:transparent;text-align:left}
+.subj:hover{background:var(--bg)}
+.subj.on{background:var(--sel)}
+.dot{width:36px;height:36px;border-radius:9px;background:var(--c);color:#fff;font-weight:700;font-size:11px;display:grid;place-items:center;flex:none;letter-spacing:.02em}
+.subj .nm{display:block;font-weight:600;font-size:16px;line-height:1.2}
+.subj .dt{display:block;font-size:13px;color:var(--mute)}
+.secs{margin:2px 0 8px;padding:0;list-style:none}
+.secs a{display:flex;align-items:center;min-height:44px;padding:8px 12px 8px 58px;border-radius:10px;color:inherit;text-decoration:none;font-size:16px}
+.secs a:hover{background:var(--bg)}
+.secs a.on{color:var(--c);font-weight:700}
+#prep{margin:10px 10px 0;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:14px;color:var(--mute)}
+#prep progress{width:100%;height:6px;margin-top:6px;accent-color:var(--acc)}
+.foot{font-size:13px;color:var(--mute);padding:14px 12px 4px}
+.res-h{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin:16px 10px 4px;display:flex;align-items:center;gap:8px;color:var(--mute)}
+.res-h i{width:10px;height:10px;border-radius:3px;background:var(--c);display:inline-block}
+.hit{display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-radius:12px;background:transparent}
+.hit:hover{background:var(--bg)}
+.hit .t{font-weight:600;font-size:15px;display:block}
+.hit .x{font-size:14px;color:var(--mute);display:block;margin-top:2px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hit mark,.tile mark{background:var(--hl);color:#000;border-radius:3px;padding:0 1px}
+.empty{padding:20px 12px;color:var(--mute);font-size:15px}
+main{display:flex;flex-direction:column;min-width:0;height:100vh;height:100dvh;background:var(--bg)}
+.bar{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 6px) calc(10px + env(safe-area-inset-right)) 6px 10px;min-height:56px;background:var(--panel);border-bottom:1px solid var(--line);flex:none}
+.ib{border:0;background:transparent;min-width:44px;min-height:44px;border-radius:10px;display:grid;place-items:center;color:var(--acc)}
+.ib:hover{background:var(--bg)}
+#crumb{flex:1;font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+#crumb small{font-weight:400;color:var(--mute)}
+#web{flex:1;border:0;width:100%;background:#fff;display:block}
+#home{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:28px calc(clamp(16px,4vw,44px) + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) clamp(16px,4vw,44px)}
+#home h1{font-size:clamp(32px,5vw,44px);line-height:1.05;margin:0 0 6px;letter-spacing:-.01em}
+#home p.lead{color:var(--mute);margin:0 0 22px;font-size:17px;max-width:60ch}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+.tile{border:0;border-radius:20px;background:var(--panel);text-align:left;padding:0;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.04);transition:transform .15s}
+.tile:active{transform:scale(.98)}
+.tile .top{background:var(--c);color:#fff;padding:18px 18px 14px;min-height:96px;display:flex;flex-direction:column;justify-content:flex-end}
+.tile .top small{font-weight:700;font-size:13px;opacity:.9;letter-spacing:.03em}
+.tile .top b{font-size:21px;line-height:1.15}
+.tile .bot{padding:12px 18px 16px;font-size:15px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.tile .bot span:last-child{color:var(--c);font-weight:700}
+.homesearch{margin:26px 0 0;display:flex;gap:10px;align-items:center;max-width:640px}
+.homesearch .search{flex:1;margin:0;background:var(--panel);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+#scrim{display:none}
+#crawler{position:fixed;left:0;top:0;width:1024px;height:768px;border:0;opacity:0;pointer-events:none;z-index:-1}
+[hidden]{display:none!important}
+body.locked #app{display:none}
+#lock{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:var(--bg);z-index:50}
+#lockForm{width:min(380px,100%);background:var(--panel);border-radius:24px;padding:32px 26px 26px;display:grid;gap:14px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.06),0 12px 40px rgba(0,0,0,.08)}
+#lockForm .logo{width:64px;height:64px;border-radius:16px;font-size:20px;margin:0 auto}
+#lockForm h1{margin:4px 0 0;font-size:28px}
+#lockForm p{margin:0;color:var(--mute);font-size:15px}
+#pw{font:inherit;color:inherit;min-height:50px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 14px;text-align:center}
+#pw:focus{outline:none;border-color:var(--acc)}
+.rem{display:flex;gap:8px;align-items:center;justify-content:center;font-size:15px;color:var(--mute);min-height:44px}
+.rem input{width:20px;height:20px;accent-color:var(--acc)}
+#lockBtn{min-height:50px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:17px}
+#lockBtn[disabled]{opacity:.6}
+#lockErr{color:#e03131!important;font-weight:600;min-height:1.2em}
+.lockout{border:0;background:transparent;color:var(--acc);font:inherit;font-size:13px;padding:6px 0;min-height:44px}
+@media (max-width:999px){
+  #app{grid-template-columns:minmax(0,1fr)}
+  aside{position:fixed;top:0;bottom:0;left:0;width:min(370px,88vw);z-index:30;transform:translateX(-105%);transition:transform .25s ease;box-shadow:0 0 40px rgba(0,0,0,.25)}
+  #app.drawer aside{transform:none}
+  #app.drawer #scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:25}
+  #app.collapsed aside{visibility:visible}
+}
+@media (prefers-reduced-motion:reduce){#app,aside,.tile{transition:none}}
+</style>
+</head>
+<body class="locked">
+<div id="lock" hidden>
+  <form id="lockForm" autocomplete="on">
+    <div class="logo">MEI</div>
+    <h1>Estudi MEI</h1>
+    <p>Escriu la contrasenya per obrir les webs.</p>
+    <input type="text" name="username" value="Estudi MEI" autocomplete="username" hidden>
+    <input id="pw" name="password" type="password" autocomplete="current-password" placeholder="Contrasenya" aria-label="Contrasenya" required>
+    <label class="rem"><input type="checkbox" id="rem" checked> Recorda-la en aquest dispositiu</label>
+    <button id="lockBtn" type="submit">Entra</button>
+    <p id="lockErr" role="alert"></p>
+  </form>
+</div>
+<div id="app">
+  <aside id="side" aria-label="Assignatures">
+    <div class="brand"><div class="logo">MEI</div><div><b>Estudi MEI</b><small>1r semestre · UdG</small></div></div>
+    <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Cerca a totes les webs" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Cerca a totes les webs"><button id="clearQ" type="button" aria-label="Esborra la cerca" hidden>✕</button></label>
+    <div id="prep" hidden><span id="prepTxt">Preparant el cercador…</span><progress id="prepBar" max="6" value="0"></progress></div>
+    <div class="scroll" id="sideScroll">
+      <div id="subjects"></div>
+      <div id="results" hidden></div>
+    </div>
+  </aside>
+  <main>
+    <header class="bar">
+      <button class="ib" id="menu" type="button" aria-label="Mostra o amaga el menú"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+      <button class="ib" id="homeBtn" type="button" aria-label="Inici"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></button>
+      <div id="crumb">Inici</div>
+    </header>
+    <section id="home">
+      <h1>Estudi MEI</h1>
+      <p class="lead">Les sis webs d'estudi del 1r semestre, ordenades per data d'examen. Funciona sense internet.</p>
+      <div class="tiles" id="tiles"></div>
+      <div class="homesearch"><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q2" type="search" placeholder="Cerca una paraula a totes les webs" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Cerca a totes les webs"></label></div>
+    </section>
+    <iframe id="web" title="Web de l'assignatura" hidden></iframe>
+  </main>
+  <div id="scrim"></div>
+</div>
+<iframe id="crawler" aria-hidden="true" tabindex="-1" title=""></iframe>
+<script>
+(function(){
+'use strict';
+var VERSION='2026-12-23c',READY=null;
+var S=[
+ {k:'mht',s:'MHT',n:'Màquines Hidràuliques i Tèrmiques',d:'11 gen',c:'#1c7ed6'},
+ {k:'estructures',s:'EST',n:'Estructures',d:'12 gen',c:'#2f9e44'},
+ {k:'diam',s:'DiAM',n:'Disseny i Assaig de Màquines',d:'14 gen',c:'#e8590c'},
+ {k:'instrumentacio',s:'INS',n:'Instrumentació Industrial',d:'18 gen',c:'#7048e8'},
+ {k:'dee',s:'DEE',n:'Direcció Estratègica',d:'20 gen',c:'#c2255c'},
+ {k:'installacions',s:'IIN',n:'Instal·lacions Industrials',d:'22 gen',c:'#0c8599'}
+];
+var BY={};S.forEach(function(x){BY[x.k]=x;});
+var $=function(id){return document.getElementById(id);};
+var app=$('app'),web=$('web'),home=$('home'),q=$('q'),q2=$('q2');
+var cur=null,secs={},curHash='',pendingQ=null;
+var wide=window.matchMedia('(min-width:1000px)');
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var NC={};
+function nch(c){var r=NC[c];if(r===undefined){r=(c.normalize('NFD')[0]||c).toLowerCase()[0]||c;NC[c]=r;}return r;}
+function norm(s){var o='';for(var i=0;i<s.length;i++)o+=nch(s[i]);return o;}
+
+/* ---------- sidebar ---------- */
+function renderSubjects(){
+  var h='<div class="label">Assignatures</div>';
+  S.forEach(function(x){
+    var on=x.k===cur;
+    h+='<button class="subj'+(on?' on':'')+'" style="--c:'+x.c+'" data-k="'+x.k+'"><span class="dot">'+x.s+'</span><span><span class="nm">'+esc(x.n)+'</span><span class="dt">Examen '+x.d+'</span></span></button>';
+    if(on&&secs[x.k]&&secs[x.k].length){
+      h+='<ul class="secs" style="--c:'+x.c+'">';
+      secs[x.k].forEach(function(s){h+='<li><a href="'+esc(s.h)+'" data-h="'+esc(s.h)+'"'+(sameView(s.h,curHash)?' class="on" aria-current="page"':'')+'>'+esc(s.t)+'</a></li>';});
+      h+='</ul>';
+    }
+  });
+  h+='<div class="foot" id="offl">'+(READY&&localStorage.getItem('mei-ready')===READY?'✓ A punt per fer servir sense internet<br>':'')+'<button class="lockout" id="lockout" type="button">Bloqueja (torna a demanar la contrasenya)</button></div>';
+  $('subjects').innerHTML=h;
+}
+function sameView(a,b){
+  if(!b)return a==='#inici';
+  var va=a.split(/[\/?]/)[0],vb=b.split(/[\/?]/)[0];
+  return va===vb;
+}
+$('subjects').addEventListener('click',function(e){
+  if(e.target.closest('#lockout')){
+    localStorage.removeItem('mei-key');localStorage.removeItem('mei-ready');
+    try{indexedDB.deleteDatabase('estudi-mei');}catch(err){}
+    clearPlain(true).then(function(){location.reload();});
+    return;
+  }
+  var b=e.target.closest('.subj');
+  if(b){openWeb(b.dataset.k);return;}
+  var a=e.target.closest('a[data-h]');
+  if(a){e.preventDefault();openWeb(cur,a.dataset.h);}
+});
+function renderTiles(){
+  $('tiles').innerHTML=S.map(function(x){
+    return '<button class="tile" style="--c:'+x.c+'" data-k="'+x.k+'"><span class="top"><small>'+x.s+'</small><b>'+esc(x.n)+'</b></span><span class="bot"><span>Examen '+x.d+'</span><span>Obre ›</span></span></button>';
+  }).join('');
+}
+$('tiles').addEventListener('click',function(e){var b=e.target.closest('.tile');if(b)openWeb(b.dataset.k);});
+
+/* ---------- layout ---------- */
+function isWide(){return wide.matches;}
+$('menu').addEventListener('click',function(){
+  if(isWide())app.classList.toggle('collapsed');
+  else app.classList.toggle('drawer');
+});
+$('scrim').addEventListener('click',function(){app.classList.remove('drawer');});
+$('homeBtn').addEventListener('click',goHome);
+function goHome(){
+  cur=null;curHash='';web.hidden=true;home.hidden=false;
+  $('crumb').textContent='Inici';renderSubjects();app.classList.remove('drawer');
+}
+function crumb(){
+  if(!cur){$('crumb').textContent='Inici';return;}
+  var x=BY[cur],lab='';
+  (secs[cur]||[]).forEach(function(s){if(sameView(s.h,curHash))lab=s.t;});
+  $('crumb').innerHTML=esc(x.n)+(lab?' <small>· '+esc(lab)+'</small>':'');
+}
+
+/* ---------- open a web ---------- */
+function openWeb(k,hash,query){
+  home.hidden=true;web.hidden=false;
+  if(!isWide())app.classList.remove('drawer');
+  pendingQ=query||null;
+  if(web.dataset.k!==k){
+    cur=k;curHash=hash||'';
+    web.dataset.k=k;
+    renderSubjects();crumb();
+    webUrl(k).then(function(u){if(web.dataset.k===k)web.src=u+(hash||'');});
+    return;
+  }
+  cur=k;
+  try{
+    var w=web.contentWindow;
+    if(hash&&w.location.hash!==hash)w.location.hash=hash;
+    else if(hash&&query)w.dispatchEvent(new HashChangeEvent('hashchange'));
+  }catch(e){}
+  if(query)setTimeout(function(){highlight(query);},300);
+  renderSubjects();crumb();
+}
+web.addEventListener('load',function(){
+  var k=web.dataset.k,w,doc;
+  try{w=web.contentWindow;doc=w.document;}catch(e){return;}
+  if(!doc)return;
+  secs[k]=readNav(doc);
+  var st=doc.createElement('style');
+  st.textContent='mark.meihl{background:#ffe066!important;color:#000!important;border-radius:3px;box-shadow:0 0 0 2px #ffe066}mark.meihl.first{background:#ffa94d!important;box-shadow:0 0 0 3px #ffa94d}';
+  doc.head.appendChild(st);
+  curHash=w.location.hash||'';
+  w.addEventListener('hashchange',function(){curHash=w.location.hash;renderSubjects();crumb();});
+  renderSubjects();crumb();
+  if(pendingQ){var pq=pendingQ;pendingQ=null;setTimeout(function(){highlight(pq);},600);}
+});
+function readNav(doc){
+  var nav=doc.querySelector('nav.nav, nav.tabs, nav'),out=[],seen={};
+  if(!nav)return out;
+  nav.querySelectorAll('a[href^="#"]').forEach(function(a){
+    var h=a.getAttribute('href'),t=(a.textContent||'').trim();
+    if(h.length>1&&t&&!seen[h]){seen[h]=1;out.push({h:h,t:t});}
+  });
+  return out;
+}
+
+/* ---------- highlight inside the open web ---------- */
+function highlight(query){
+  var doc;try{doc=web.contentWindow.document;}catch(e){return;}
+  var terms=norm(query).split(/\s+/).filter(function(t){return t.length>1;});
+  if(!terms.length)return;
+  terms.sort(function(a,b){return b.length-a.length;});
+  var phrase=norm(query).trim();
+  var walker=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+    var p=n.parentElement;
+    if(!p||p.closest('script,style,noscript,textarea,.katex-mathml,mark.meihl,nav'))return NodeFilter.FILTER_REJECT;
+    return n.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
+  }});
+  function collect(term){
+    var hits=[],n;walker.currentNode=doc.body;
+    while((n=walker.nextNode())&&hits.length<150){
+      var t=norm(n.nodeValue),i=t.indexOf(term);
+      while(i>-1&&hits.length<150){hits.push([n,i,term.length]);i=t.indexOf(term,i+term.length);}
+    }
+    return hits;
+  }
+  var hits=phrase.indexOf(' ')>-1?collect(phrase):[];
+  if(!hits.length)hits=collect(terms[0]);
+  if(!hits.length)return;
+  var firstMark=null;
+  for(var j=hits.length-1;j>=0;j--){
+    var h=hits[j];
+    try{
+      var r=doc.createRange();r.setStart(h[0],h[1]);r.setEnd(h[0],h[1]+h[2]);
+      var m=doc.createElement('mark');m.className='meihl';r.surroundContents(m);
+      if(j===0)firstMark=m;
+    }catch(e){}
+  }
+  if(!firstMark)return;
+  firstMark.classList.add('first');
+  var p=firstMark.parentElement;
+  while(p){if(p.tagName==='DETAILS')p.open=true;if(p.hidden)p.hidden=false;p=p.parentElement;}
+  setTimeout(function(){firstMark.scrollIntoView({block:'center',behavior:'smooth'});},60);
+}
+
+/* ---------- search index (built once, kept in IndexedDB) ---------- */
+var index=null,building=null;
+function idb(){return new Promise(function(res,rej){var r=indexedDB.open('estudi-mei',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv');};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
+function idbGet(key){return idb().then(function(db){return new Promise(function(res){var t=db.transaction('kv').objectStore('kv').get(key);t.onsuccess=function(){res(t.result);};t.onerror=function(){res(null);};});}).catch(function(){return null;});}
+function idbPut(key,val){return idb().then(function(db){return new Promise(function(res){var tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(val,key);tx.oncomplete=res;tx.onerror=res;});}).catch(function(){});}
+var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
+var frame=function(){return new Promise(function(r){var d=false,f=function(){if(!d){d=true;r();}};requestAnimationFrame(function(){requestAnimationFrame(f);});setTimeout(f,80);});};
+
+function ensureIndex(){
+  if(index)return Promise.resolve(index);
+  if(building)return building;
+  building=idbGet('idx-'+READY).then(function(c){
+    if(c&&c.length){index=prep(c);return index;}
+    return crawl().then(function(list){idbPut('idx-'+READY,list);localStorage.setItem('mei-ready',READY);index=prep(list);renderSubjects();return index;});
+  });
+  return building;
+}
+function prep(list){list.forEach(function(e){e.nx=norm(e.x);e.nt=norm(e.t);});return list;}
+
+function loadCrawler(k){
+  var f=$('crawler');
+  return new Promise(function(res){
+    var done=false;
+    f.onload=function(){if(!done){done=true;res();}};
+    setTimeout(function(){if(!done){done=true;res();}},30000);
+    webUrl(k).then(function(u){f.src=u;},function(){done=true;res();});
+  });
+}
+function visibleHeading(doc){
+  var hs=doc.querySelectorAll('main h1, main h2, h1, h2, h3');
+  for(var i=0;i<hs.length;i++){var h=hs[i];if(h.offsetParent!==null&&!h.closest('nav,header')){var t=h.textContent.trim();if(t)return t.slice(0,90);}}
+  return '';
+}
+function crawl(){
+  var prepEl=$('prep'),bar=$('prepBar'),txt=$('prepTxt');
+  prepEl.hidden=false;bar.value=0;
+  var list=[],i=0;
+  function next(){
+    if(i>=S.length){prepEl.hidden=true;return Promise.resolve(list);}
+    var x=S[i];
+    txt.textContent='Preparant el cercador i el mode sense internet… '+x.s+' ('+(i+1)+'/6)';
+    return loadCrawler(x.k).then(function(){return sleep(500);}).then(function(){
+      var w=$('crawler').contentWindow,doc=w.document;
+      try{var cs=doc.createElement('style');cs.textContent='.katex-mathml,annotation{display:none!important}';doc.head.appendChild(cs);}catch(e){}
+      var nav=readNav(doc),labels={};nav.forEach(function(s){labels[s.h]=s.t;});
+      var queue=nav.map(function(s){return s.h;});if(!queue.length)queue=['#inici'];
+      var seen={},keys={},n=0;queue.forEach(function(h){seen[h]=1;});
+      function step(){
+        if(!queue.length||n>=140)return Promise.resolve();
+        var h=queue.shift();n++;
+        try{if(w.location.hash!==h)w.location.hash=h;}catch(e){}
+        return sleep(60).then(frame).then(function(){
+          try{
+            doc.querySelectorAll('details').forEach(function(d){d.open=true;});
+            var root=doc.querySelector('main')||doc.body;
+            var text=(root.innerText||'').replace(/[ \t]+/g,' ').replace(/\n{2,}/g,'\n').trim();
+            var key=text.length+'|'+text.slice(0,160);
+            if(text&&!keys[key]){
+              keys[key]=1;
+              var view=labels[h.split(/[\/?]/)[0]]||'',head=visibleHeading(doc);
+              var title=view&&head&&norm(head)!==norm(view)?view+' · '+head:(head||view||h);
+              list.push({w:x.k,h:h,t:title,x:text});
+            }
+            doc.querySelectorAll('a[href^="#"]').forEach(function(a){
+              var hh=a.getAttribute('href');
+              if(hh&&hh.length>1&&hh.length<80&&!seen[hh]&&/^#[\w\-\/.:%=&?]+$/.test(hh)&&!a.closest('nav')){seen[hh]=1;queue.push(hh);}
+            });
+          }catch(e){}
+          return step();
+        });
+      }
+      return step();
+    }).then(function(){i++;bar.value=i;return next();});
+  }
+  return next().then(function(r){$('crawler').src='about:blank';return r;});
+}
+
+/* ---------- search UI ---------- */
+var tmr=null;
+function onQuery(v,src){
+  if(src!==q)q.value=v;
+  $('clearQ').hidden=!v;
+  clearTimeout(tmr);
+  tmr=setTimeout(function(){search(v);},160);
+}
+q.addEventListener('input',function(){onQuery(q.value,q);});
+q2.addEventListener('input',function(){
+  var v=q2.value;q2.value='';
+  if(!isWide())app.classList.add('drawer');
+  else app.classList.remove('collapsed');
+  q.focus();onQuery(v,q2);
+});
+$('clearQ').addEventListener('click',function(){q.value='';onQuery('',q);q.focus();});
+q.addEventListener('keydown',function(e){if(e.key==='Escape'){q.value='';onQuery('',q);}if(e.key==='Enter'){var b=$('results').querySelector('.hit');if(b)b.click();}});
+
+function search(v){
+  var res=$('results'),subj=$('subjects');
+  var nq=norm(v.trim());
+  if(nq.length<2){res.hidden=true;subj.hidden=false;return;}
+  subj.hidden=true;res.hidden=false;
+  if(!index){
+    res.innerHTML='<div class="empty">Preparant el cercador… El primer cop triga un minut. Després és instantani.</div>';
+    ensureIndex().then(function(){if(q.value.trim()===v.trim())search(v);});
+    return;
+  }
+  var terms=nq.split(/\s+/).filter(Boolean);
+  var hits=[];
+  index.forEach(function(e,ix){
+    var score=0,first=-1,ok=true;
+    for(var i=0;i<terms.length;i++){
+      var t=terms[i],p=e.nx.indexOf(t),pt=e.nt.indexOf(t);
+      if(p<0&&pt<0){ok=false;break;}
+      if(pt>-1)score+=20;
+      var c=0;while(p>-1&&c<50){c++;if(first<0)first=p;p=e.nx.indexOf(t,p+t.length);}
+      score+=c;
+    }
+    var ph=nq.indexOf(' ')>-1?e.nx.indexOf(nq):-1;
+    if(ph>-1){score+=30;first=ph;}
+    if(ok)hits.push({e:e,s:score,f:first});
+  });
+  if(!hits.length){res.innerHTML='<div class="empty">No surt a cap web. Prova una altra paraula o treu-ne els accents.</div>';return;}
+  var order={};S.forEach(function(x,i){order[x.k]=i;});
+  hits.sort(function(a,b){return order[a.e.w]-order[b.e.w]||b.s-a.s;});
+  var html='',last=null,count={},total=0;
+  hits.forEach(function(h){
+    count[h.e.w]=(count[h.e.w]||0)+1;
+    if(count[h.e.w]>12)return;
+    total++;
+    if(h.e.w!==last){last=h.e.w;var x=BY[last];html+='<div class="res-h" style="--c:'+x.c+'"><i></i>'+esc(x.n)+'</div>';}
+    html+='<button class="hit" data-i="'+index.indexOf(h.e)+'"><span class="t">'+mark(h.e.t,h.e.nt,terms)+'</span><span class="x">'+snippet(h.e,h.f,terms)+'</span></button>';
+  });
+  res.innerHTML=html;
+}
+function mark(s,ns,terms){
+  var marks=[];
+  terms.forEach(function(t){var p=ns.indexOf(t);while(p>-1){marks.push([p,p+t.length]);p=ns.indexOf(t,p+t.length);}});
+  if(!marks.length)return esc(s);
+  marks.sort(function(a,b){return a[0]-b[0];});
+  var o='',at=0;
+  marks.forEach(function(m){if(m[0]<at)return;o+=esc(s.slice(at,m[0]))+'<mark>'+esc(s.slice(m[0],m[1]))+'</mark>';at=m[1];});
+  return o+esc(s.slice(at));
+}
+function snippet(e,f,terms){
+  if(f<0)f=0;
+  var a=Math.max(0,f-70),b=Math.min(e.x.length,f+150);
+  while(a>0&&a>f-110&&!/\s/.test(e.x[a-1]))a--;
+  var s=e.x.slice(a,b).replace(/\s+/g,' '),ns=e.nx.slice(a,b).replace(/\s+/g,' ');
+  return (a>0?'… ':'')+mark(s,ns,terms)+(b<e.x.length?' …':'');
+}
+$('results').addEventListener('click',function(e){
+  var b=e.target.closest('.hit');if(!b)return;
+  var en=index[+b.dataset.i];
+  openWeb(en.w,en.h,q.value.trim());
+});
+
+/* ---------- password: the webs are stored encrypted (AES-256-CBC + HMAC-SHA256, key from PBKDF2-SHA256) ---------- */
+var KEYS=null,META=null,URLS={};
+function b64d(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+function b64e(u){var s='';for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s);}
+function importKeys(bits){
+  return Promise.all([
+    crypto.subtle.importKey('raw',bits.slice(0,32),{name:'AES-CBC'},false,['decrypt']),
+    crypto.subtle.importKey('raw',bits.slice(32,64),{name:'HMAC',hash:'SHA-256'},false,['verify'])
+  ]).then(function(k){return {enc:k[0],mac:k[1]};});
+}
+function decrypt(u8,keys){
+  var iv=u8.slice(0,16),mac=u8.slice(16,48),ct=u8.slice(48),data=new Uint8Array(16+ct.length);
+  data.set(iv);data.set(ct,16);
+  return crypto.subtle.verify('HMAC',keys.mac,mac,data).then(function(ok){
+    if(!ok)throw new Error('clau');
+    return crypto.subtle.decrypt({name:'AES-CBC',iv:iv},keys.enc,ct);
+  });
+}
+function getMeta(){return META?Promise.resolve(META):fetch('webs/meta.json').then(function(r){return r.json();}).then(function(m){META=m;READY=VERSION+'|'+m.salt;return m;});}
+function tryKeys(bits){
+  return getMeta().then(function(m){return importKeys(bits).then(function(keys){
+    return decrypt(b64d(m.check),keys).then(function(pt){
+      if(new TextDecoder().decode(pt)!=='MEI-OK')throw new Error('clau');
+      return keys;
+    });
+  });});
+}
+/* The decrypted web is kept only on this device, in a cache the service worker serves from a same-origin address,
+   so the formulas and fonts it loads also work offline. Without a service worker, a blob: address is used instead. */
+function plainCache(){return 'mei-plain-'+(META?META.salt.replace(/[^\w]/g,'').slice(0,12):'x');}
+function clearPlain(all){
+  if(!window.caches)return Promise.resolve();
+  return caches.keys().then(function(ks){return Promise.all(ks.filter(function(n){return n.indexOf('mei-plain-')===0&&(all||n!==plainCache());}).map(function(n){return caches.delete(n);}));});
+}
+function webUrl(k){
+  if(URLS[k])return Promise.resolve(URLS[k]);
+  var path='webs/_/'+k+'.html';
+  var useSW=!!(navigator.serviceWorker&&navigator.serviceWorker.controller&&window.caches);
+  var cached=useSW?caches.open(plainCache()).then(function(c){return c.match(path);}):Promise.resolve(null);
+  return cached.then(function(hit){
+    if(hit){URLS[k]=path;return path;}
+    return fetch('webs/'+k+'.enc').then(function(r){if(!r.ok)throw new Error('xarxa');return r.arrayBuffer();})
+      .then(function(b){return decrypt(new Uint8Array(b),KEYS);})
+      .then(function(pt){
+        if(useSW)return caches.open(plainCache()).then(function(c){
+          return c.put(path,new Response(pt,{headers:{'Content-Type':'text/html; charset=utf-8'}}));
+        }).then(function(){URLS[k]=path;return path;});
+        URLS[k]=URL.createObjectURL(new Blob([pt],{type:'text/html;charset=utf-8'}));return URLS[k];
+      });
+  });
+}
+function showLock(msg){
+  document.body.classList.add('locked');$('lock').hidden=false;$('lockErr').textContent=msg||'';
+  setTimeout(function(){$('pw').focus();},50);
+}
+$('lockForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var pw=$('pw').value,btn=$('lockBtn');
+  if(!pw)return;
+  btn.disabled=true;btn.textContent='Obrint…';$('lockErr').textContent='';
+  getMeta().then(function(m){
+    return crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']).then(function(base){
+      return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64d(m.salt),iterations:m.iter},base,512);
+    });
+  }).then(function(buf){
+    var bits=new Uint8Array(buf);
+    return tryKeys(bits).then(function(keys){
+      if($('rem').checked)localStorage.setItem('mei-key',b64e(bits));
+      $('pw').value='';start(keys);
+    });
+  }).catch(function(err){
+    btn.disabled=false;btn.textContent='Entra';
+    $('lockErr').textContent=(err&&err.message==='clau')?'Contrasenya incorrecta.':'No s\'han pogut carregar les webs. Comprova la connexió i torna-ho a provar.';
+    $('pw').select();
+  });
+});
+function start(keys){
+  KEYS=keys;
+  clearPlain(false);
+  $('lock').hidden=true;document.body.classList.remove('locked');
+  renderTiles();renderSubjects();
+  /* first launch: warm the offline cache and the search index in the background */
+  if(localStorage.getItem('mei-ready')!==READY){setTimeout(function(){ensureIndex();},2500);}
+  else{idbGet('idx-'+READY).then(function(c){if(c&&c.length&&!index)index=prep(c);});}
+}
+
+/* ---------- start ---------- */
+wide.addEventListener&&wide.addEventListener('change',function(){app.classList.remove('drawer');});
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
+if(!window.crypto||!crypto.subtle){showLock('Aquest navegador no pot obrir l\'app: obre-la amb l\'enllaç https.');$('lockBtn').disabled=true;}
+else{
+  var saved=localStorage.getItem('mei-key');
+  if(saved){tryKeys(b64d(saved)).then(start,function(){localStorage.removeItem('mei-key');showLock();});}
+  else showLock();
+}
+})();
+</script>
+</body>
+</html>
